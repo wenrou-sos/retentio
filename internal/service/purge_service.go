@@ -178,11 +178,13 @@ func (s *PurgeService) executeOne(ctx context.Context, jobID domain.PurgeJobID, 
 }
 
 // assetEligibleForPurge 判断资产是否仍满足清除条件：处于 purge_approved 且无活跃法定保留。
+// 复核必须与法定保留的全部选择条件保持一致，即同时考虑分类与标签，
+// 否则在任务进入待执行状态后新增的标签级法定保留将无法阻断清除。
 func (s *PurgeService) assetEligibleForPurge(asset domain.DataAsset, holds []domain.LegalHold) bool {
 	if asset.Status != domain.AssetStatusPurgeApproved {
 		return false
 	}
-	return !domain.IsHeld(toHoldPointers(holds), asset.Classification, nil)
+	return !domain.IsHeld(toHoldPointers(holds), asset.Classification, asset.Tags)
 }
 
 // Retry 人工重试一条失败的任务，重置尝试次数并重新调度。
