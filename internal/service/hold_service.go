@@ -47,12 +47,11 @@ func (s *HoldService) Place(ctx context.Context, input PlaceHoldInput) (domain.L
 		if err := repo.CreateHold(ctx, *hold); err != nil {
 			return err
 		}
-		_ = repo.AppendAudit(ctx, *domain.NewAuditEvent(domain.ActionHoldPlaced, input.Actor,
+		return repo.AppendAudit(ctx, *domain.NewAuditEvent(domain.ActionHoldPlaced, input.Actor,
 			"legal_hold", string(hold.ID), map[string]string{
 				"name":   hold.Name,
 				"reason": hold.Reason,
 			}, now))
-		return nil
 	})
 	if err != nil {
 		return domain.LegalHold{}, err

@@ -54,12 +54,11 @@ func (s *AssetService) Create(ctx context.Context, input CreateAssetInput) (doma
 		if err := repo.CreateAsset(ctx, *asset); err != nil {
 			return err
 		}
-		_ = repo.AppendAudit(ctx, *domain.NewAuditEvent(domain.ActionAssetCreated, input.Actor,
+		return repo.AppendAudit(ctx, *domain.NewAuditEvent(domain.ActionAssetCreated, input.Actor,
 			"asset", string(asset.ID), map[string]string{
 				"name":           asset.Name,
 				"classification": string(asset.Classification),
 			}, now))
-		return nil
 	})
 	if err != nil {
 		return domain.DataAsset{}, err
