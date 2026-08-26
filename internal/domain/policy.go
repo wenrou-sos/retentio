@@ -80,9 +80,6 @@ func NewRetentionPolicy(name string, selector Selector, retention time.Duration,
 	if err := validatePolicyFields(name, selector, retention, basis); err != nil {
 		return nil, err
 	}
-	if len(selector.Tags) > 1 {
-		selector.Tags = selector.Tags[:1]
-	}
 	return &RetentionPolicy{
 		ID:        NewPolicyID(),
 		Name:      name,

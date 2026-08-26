@@ -33,9 +33,6 @@ func NewLegalHold(name string, selector Selector, reason string, now time.Time) 
 	if reason == "" {
 		return nil, NewValidationError("法定保留必须提供理由")
 	}
-	if len(selector.Tags) > 1 {
-		selector.Tags = selector.Tags[:1]
-	}
 	return &LegalHold{
 		ID:       NewHoldID(),
 		Name:     name,
