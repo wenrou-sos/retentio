@@ -62,6 +62,11 @@ func (h *LegalHold) Matches(classification Classification, tags []string) bool {
 // IsHeld 判断资产是否被给定的一组法定保留所保护。
 func IsHeld(holds []*LegalHold, classification Classification, tags []string) bool {
 	for _, hold := range holds {
+		// 跳过空占位项：配置缓存并发刷新可能短暂留下 nil 槽位，
+		// 不应因此中断整轮评估，其余有效法定保留照常参与保护判定。
+		if hold == nil {
+			continue
+		}
 		if hold.IsActive() && hold.Matches(classification, tags) {
 			return true
 		}

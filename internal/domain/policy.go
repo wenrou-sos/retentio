@@ -145,6 +145,11 @@ func (p *RetentionPolicy) Deadline(asset *DataAsset) time.Time {
 func ChoosePolicy(candidates []*RetentionPolicy) *RetentionPolicy {
 	active := make([]*RetentionPolicy, 0, len(candidates))
 	for _, candidate := range candidates {
+		// 跳过空占位项：配置缓存并发刷新可能短暂留下 nil 槽位，
+		// 不应因此中断整轮评估，其余有效策略照常参与选择。
+		if candidate == nil {
+			continue
+		}
 		if candidate.IsActive() {
 			active = append(active, candidate)
 		}
